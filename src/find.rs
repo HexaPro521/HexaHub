@@ -4,7 +4,7 @@ use hexa_ui::App;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-pub const APPS: [(&App, &str); 11] = [
+pub const APPS: [(&App, &str); 12] = [
     (&hexa_ui::NOTES, "Notes in Markdown"),
     (&hexa_ui::GRID, "Spreadsheets"),
     (&hexa_ui::SLIDES, "Presentations"),
@@ -13,11 +13,12 @@ pub const APPS: [(&App, &str); 11] = [
     (&hexa_ui::VIDEO, "Edit videos"),
     (&hexa_ui::MUSIC, "Make music"),
     (&hexa_ui::CAD, "3D models"),
+    (&hexa_ui::SIM, "Play with physics"),
     (&hexa_ui::VIEW, "Look at any file"),
     (&hexa_ui::GAMES, "Chess, cards and more"),
     (&hexa_ui::AI, "AI on your own computer"),
 ];
-pub const AI: usize = 10;
+pub const AI: usize = 11;
 
 pub type Version = (u32, u32, u32);
 pub fn version(t: &str) -> Option<Version> {
@@ -138,6 +139,13 @@ pub struct Recent {
     pub path: PathBuf,
     pub app: usize,
     pub when: SystemTime,
+}
+
+/// A single file, if it is still there and one app is right for it.
+pub fn one(path: &Path) -> Option<Recent> {
+    let when = std::fs::metadata(path).and_then(|m| m.modified()).ok()?;
+    let app = *apps_for(&path.extension()?.to_string_lossy()).first()?;
+    Some(Recent { path: path.into(), app, when })
 }
 
 /// The folders where people keep their files.

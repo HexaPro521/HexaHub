@@ -95,6 +95,25 @@ fn files_find_their_app() {
 }
 
 #[test]
+fn pinned_files_stay_on_top() {
+    let mut h = start();
+    h.get_by_label("Bracket.hexacad").click_secondary();
+    h.run_steps(3);
+    h.get_by_label("Pin to the top").click();
+    h.run_steps(3);
+    assert_eq!(h.state().settings.pinned, [Path::new("Documents").join("Bracket.hexacad")]);
+    let top = |h: &H, n: &str| h.get_by_label(n).rect().top();
+    assert!(top(&h, "Bracket.hexacad") < top(&h, "Budget.hexagrid"));
+    shot(&mut h, "pinned");
+    // Also when it is no longer among the recent ones, but not when it is gone.
+    let real = Path::new(env!("CARGO_TARGET_TMPDIR")).join("Old.hexasim");
+    std::fs::write(&real, "x").unwrap();
+    h.state_mut().settings.pinned = vec![real, "gone.hexagrid".into()];
+    h.run_steps(3);
+    assert!(h.query_by_label("Old.hexasim").is_some() && h.query_by_label("gone.hexagrid").is_none());
+}
+
+#[test]
 fn light_and_small() {
     let mut h = start();
     h.state_mut().settings.dark = Some(false);

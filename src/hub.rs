@@ -19,10 +19,12 @@ pub struct Settings {
     /// The folder that holds `Releases` and `HexaAI`.
     pub folder: Option<PathBuf>,
     pub recent: bool,
+    /// Files that stay at the top of the list.
+    pub pinned: Vec<PathBuf>,
 }
 impl Default for Settings {
     fn default() -> Self {
-        Settings { dark: Some(true), motion: None, folder: None, recent: true }
+        Settings { dark: Some(true), motion: None, folder: None, recent: true, pinned: vec![] }
     }
 }
 
@@ -324,7 +326,12 @@ impl Hub {
     }
     fn files_matching(&self) -> Vec<Recent> {
         let q = self.search.trim().to_lowercase();
-        self.recent.iter().filter(|r| r.path.file_name().is_some_and(|n| n.to_string_lossy().to_lowercase().contains(&q))).cloned().collect()
+        let pinned = self.settings.pinned.iter().filter_map(|p| {
+            // Also those that are too old for the list, but not the ones that were deleted.
+            self.recent.iter().find(|r| r.path == *p).cloned().or_else(|| find::one(p))
+        });
+        let rest = self.recent.iter().filter(|r| !self.settings.pinned.contains(&r.path)).cloned();
+        pinned.chain(rest).filter(|r| r.path.file_name().is_some_and(|n| n.to_string_lossy().to_lowercase().contains(&q))).collect()
     }
 
     fn tiles(&mut self, ui: &mut Ui, p: &Palette) {
@@ -413,7 +420,7 @@ impl Hub {
             return;
         }
         ui.add_space(8.0);
-        ui.label(RichText::new("Recent files").font(FontId::new(15.0, FontFamily::Name(hexa_ui::BOLD.into()))));
+        ui.label(RichText::new("Files").font(FontId::new(15.0, FontFamily::Name(hexa_ui::BOLD.into()))));
         for f in list {
             let name = f.path.file_name().unwrap_or_default().to_string_lossy().to_string();
             let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 34.0), Sense::click());
@@ -423,7 +430,8 @@ impl Hub {
             }
             let icon = Rect::from_center_size(r.left_center() + vec2(18.0, 0.0), vec2(22.0, 22.0));
             ui.painter().image(self.icons[f.app].id(), icon, Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)), Color32::WHITE);
-            let when = ui.painter().text(r.right_center() - vec2(10.0, 0.0), Align2::RIGHT_CENTER, find::ago(f.when), FontId::proportional(12.0), p.dim);
+            let pinned = self.settings.pinned.contains(&f.path);
+            let when = ui.painter().text(r.right_center() - vec2(10.0, 0.0), Align2::RIGHT_CENTER, if pinned { "Pinned".into() } else { find::ago(f.when) }, FontId::proportional(12.0), p.dim);
             let place = f.path.parent().and_then(|d| d.file_name()).unwrap_or_default().to_string_lossy().to_string();
             let text = |t: String, w: f32, c| egui::WidgetText::from(RichText::new(t).color(c)).into_galley(ui, Some(egui::TextWrapMode::Truncate), w, egui::TextStyle::Body);
             let room = when.left() - r.left() - 50.0;
@@ -439,6 +447,13 @@ impl Hub {
                 self.launch(&ui.ctx().clone(), f.app, Some(f.path.clone()));
             }
             resp.context_menu(|ui| {
+                if ui.button(if pinned { "Unpin" } else { "Pin to the top" }).clicked() {
+                    if pinned {
+                        self.settings.pinned.retain(|p| *p != f.path);
+                    } else {
+                        self.settings.pinned.push(f.path.clone());
+                    }
+                }
                 if ui.button("Show in its folder").clicked()
                     && let Err(e) = start::reveal(&f.path)
                 {
