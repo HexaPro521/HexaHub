@@ -1,0 +1,19 @@
+# HexaHub
+
+The start of all Hexa apps for Windows: one window with a tile for each app, HexaAI, and the files used last.
+
+- **Start:** click a tile. Type in the search field (Ctrl+F) and press Enter to start the first match.
+- **Files:** recent files of the apps from Documents, Desktop, Downloads, Pictures, Music and Videos. Click one to open it,
+  or drop any file on the window. Files that belong to no app open in HexaView.
+- **Versions:** HexaHub uses the newest version it finds, installed or in the `Releases` folder. Right-click a tile to
+  install or update it, open its website or show its folder.
+- **HexaAI** has no window of its own. HexaHub starts it in the background and opens it in the browser once it is ready.
+  It stops when HexaHub closes, or with *Stop* in the menu of its tile.
+
+HexaHub finds the `Releases` folder by itself when it is started from there. Otherwise choose the folder in the menu.
+
+## Build and test
+
+    cargo run --release
+    cargo test
+    cargo test --test real -- --ignored     (starts the real HexaAI for a moment; it must not be running)
