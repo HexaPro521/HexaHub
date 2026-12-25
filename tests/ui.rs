@@ -10,7 +10,7 @@ use std::time::{Duration, SystemTime};
 type H = Harness<'static, Hub>;
 
 fn start() -> H {
-    let mut h = Harness::builder().with_step_dt(0.05).with_size(vec2(940.0, 720.0)).wgpu().build_eframe(|cc| {
+    let mut h = Harness::builder().with_step_dt(0.05).with_size(vec2(1120.0, 720.0)).wgpu().build_eframe(|cc| {
         let mut hub = Hub::new(&cc.egui_ctx, None);
         hub.settings.motion = Some(false);
         hub.dry = Some(vec![]);

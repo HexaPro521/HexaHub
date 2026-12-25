@@ -333,7 +333,7 @@ impl Hub {
             ui.label(RichText::new("No app with this name").weak());
         }
         let gap = 12.0;
-        let columns = ((ui.available_width() + gap) / (168.0 + gap)).floor().clamp(1.0, 5.0);
+        let columns = ((ui.available_width() + gap) / (168.0 + gap)).floor().clamp(1.0, 6.0);
         let size = vec2((ui.available_width() + gap) / columns - gap - 0.01, 148.0);
         for row in list.chunks(columns as usize) {
             ui.horizontal(|ui| {

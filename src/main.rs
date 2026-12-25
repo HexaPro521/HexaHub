@@ -10,7 +10,7 @@ use std::rc::Rc;
 fn main() -> eframe::Result {
     motion::detect();
     let view = egui::ViewportBuilder::default()
-        .with_inner_size([940.0, 720.0])
+        .with_inner_size([1120.0, 720.0])
         .with_min_inner_size([420.0, 360.0])
         .with_title("HexaHub")
         .with_app_id("hexahub")
