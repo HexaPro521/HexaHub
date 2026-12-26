@@ -17,3 +17,7 @@ HexaHub finds the `Releases` folder by itself when it is started from there. Oth
     cargo run --release
     cargo test
     cargo test --test real -- --ignored     (starts the real HexaAI for a moment; it must not be running)
+
+## Phones
+
+On Android, the app shows the other Hexa apps and starts them, or opens their websites. It has no website of its own.
