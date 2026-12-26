@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HexaHub</title>
+<meta name="description" content="Starts the Hexa apps on a phone or tablet.">
+<!-- What HexaHub shows on Android. shell.js, from Shared\android, knows which apps are installed. -->
+<style>
+  :root { color-scheme: dark }
+  body { margin: 0; background: #1b1b1d; color: #e4e4e7; font: 15px/1.4 system-ui, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent }
+  header { position: sticky; top: 0; padding: 14px 18px; font-size: 20px; font-weight: 600; background: linear-gradient(90deg, #D4D4D8, #3F3F46) top / 100% 3px no-repeat #262628 }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 16px }
+  button { display: grid; justify-items: start; align-content: start; gap: 2px; padding: 16px; border: 0; border-radius: 10px; color: inherit; font: inherit; text-align: left;
+    background: linear-gradient(90deg, var(--a), var(--b)) top / 100% 3px no-repeat #262628 }
+  button:active, button:focus-visible { background-color: #3a3a3e; outline: none }
+  svg { width: 44px; height: 44px; margin-bottom: 8px }
+  span { color: #a1a1aa; font-size: 13px }
+  p { margin: 0; padding: 0 18px 24px; color: #a1a1aa; font-size: 13px }
+</style>
+</head>
+<body>
+<header>HexaHub</header>
+<main id="app"></main>
+<p>Apps marked "in the browser" are not installed here. Install them from their Android files, or use them online.</p>
+<script>
+  const apps = [
+    ["Notes", "Notes in Markdown", "#FAC02E", "#B45309"], ["Grid", "Spreadsheets", "#9BDB2F", "#15803D"],
+    ["Forms", "Forms and quizzes", "#FFB4A2", "#B4234A"], ["Slides", "Presentations", "#FDA04B", "#C81E1E"],
+    ["Types", "Text and code", "#8F9BFF", "#3B2FC0"], ["Photo", "Edit pictures", "#4CCBF8", "#0369A1"],
+    ["Video", "Edit videos", "#D09BFF", "#6B21A8"], ["Music", "Make music", "#F98BC5", "#BE185D"],
+    ["CAD", "3D models", "#B4D2F2", "#35506E"], ["Sim", "Play with physics", "#F5E663", "#0E8A5F"],
+    ["View", "Look at any file", "#35D9C2", "#0F5F6E"], ["Games", "Chess, cards and more", "#67E8F9", "#C026D3"],
+  ];
+  const here = (n) => globalThis.Droid?.has("app.hexa" + n.toLowerCase()) ?? false;
+  function draw() {
+    document.getElementById("app").replaceChildren(...apps.map(([name, what, a, b]) => {
+      const e = document.createElement("button"), on = here(name);
+      e.style.cssText = `--a:${a};--b:${b}`;
+      e.innerHTML = `<svg viewBox="-1 -1 2 2"><defs><linearGradient id="g${name}" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M0-.98.85-.49V.49L0 .98-.85.49V-.49Z" fill="url(#g${name})"/><text y=".3" text-anchor="middle" font-size=".85" font-weight="600" fill="#fff">${name[0]}</text></svg><strong>Hexa${name}</strong><span>${what}${on ? "" : ", in the browser"}</span>`;
+      e.onclick = () => { if (!globalThis.Droid?.start("app.hexa" + name.toLowerCase())) location.href = `https://hexapro521.github.io/Hexa${name}/`; };
+      return e;
+    }));
+  }
+  draw();
+  // Something may have been installed meanwhile.
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) draw(); });
+</script>
+</body>
+</html>

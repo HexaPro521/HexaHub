@@ -1,7 +1,7 @@
 # HexaHub
 
 HexaHub is the start of all Hexa apps, for Windows, written in Rust with egui/eframe.
-It is one of twelve Hexa apps that look and work alike. `README.md` says what it can do.
+It is one of thirteen Hexa apps that look and work alike. `README.md` says what it can do.
 
 ## Code
 - `find.rs`: the list of apps, finding them (installed or in `Releases`), and recent files.
@@ -19,6 +19,7 @@ It is one of twelve Hexa apps that look and work alike. `README.md` says what it
 - The look comes from `vendor/hexa-ui`, a copy of the shared `Software\Shared\hexa-ui`. Never edit the copy: change the
   shared one and run `Software\Shared\sync.ps1`. Without that folder, leave the shared look as it is and say so.
 - For colours use `hexa_ui::Palette` or this app's own theme constants. Dark is the default and greys stay neutral.
+- Phones get `phone/index.html` instead, in the shell of `Software\Shared\android`. A new app goes into both lists.
 - Releases are made only with `Software\release.ps1`. Raise the version in `Cargo.toml` first.
 - Commit every finished change once its tests pass. Push and publish only when asked.
 - The `target` folder holds only build output.
