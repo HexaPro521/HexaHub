@@ -1,7 +1,7 @@
 # HexaHub
 
 HexaHub is the start of all Hexa apps, for Windows, written in Rust with egui/eframe.
-It is one of thirteen Hexa apps that look and work alike. `README.md` says what it can do.
+It is one of the Hexa apps, which look and work alike. `README.md` says what it can do.
 
 ## Code
 - `find.rs`: the list of apps, finding them (installed or in `Releases`), and recent files.
