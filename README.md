@@ -21,3 +21,9 @@ HexaHub finds the `Releases` folder by itself when it is started from there. Oth
 ## Phones
 
 On Android, the app shows the other Hexa apps and starts them, or opens their websites. It has no website of its own.
+
+## Licence
+
+HexaHub is free and open source under the [BSD Zero Clause License](LICENSE): use it, change it, share it or sell it, for any
+purpose. Naming the author is welcome, but not needed. Libraries and fonts by other people keep their own licences, which are
+in [THIRD-PARTY.txt](THIRD-PARTY.txt); pass that file on with the app.
