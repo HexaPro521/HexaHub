@@ -4,7 +4,8 @@ use hexa_ui::App;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-pub const APPS: [(&App, &str); 16] = [
+pub const APPS: [(&App, &str); 17] = [
+    (&hexa_ui::WRITE, "Letters and reports"),
     (&hexa_ui::NOTES, "Notes in Markdown"),
     (&hexa_ui::GRID, "Spreadsheets"),
     (&hexa_ui::FORMS, "Forms and quizzes"),
@@ -22,7 +23,7 @@ pub const APPS: [(&App, &str); 16] = [
     (&hexa_ui::PLAY, "Games with friends"),
     (&hexa_ui::AI, "AI on your own computer"),
 ];
-pub const AI: usize = 15;
+pub const AI: usize = 16;
 
 pub type Version = (u32, u32, u32);
 pub fn version(t: &str) -> Option<Version> {

@@ -21,13 +21,13 @@ fn start() -> H {
     h.run_steps(3);
     let hub = h.state_mut();
     for (i, f) in hub.apps.iter_mut().enumerate() {
-        let program = Program { path: APPS[i].0.name.into(), folder: None, version: Some((0, i as u32, 0)), installed: i == 1 };
-        *f = Found { program: Some(program), setup: (i == 1).then(|| ("setup.exe".into(), (0, 9, 0))), installed: i == 1 };
+        let program = Program { path: APPS[i].0.name.into(), folder: None, version: Some((0, i as u32, 0)), installed: i == 2 };
+        *f = Found { program: Some(program), setup: (i == 2).then(|| ("setup.exe".into(), (0, 9, 0))), installed: i == 2 };
     }
     hub.apps[APPS.iter().position(|a| a.0.name == "HexaSlides").unwrap()] = Found::default();
     hub.ai_on = true;
     let file = |n: &str, app, h: u64| Recent { path: Path::new("Documents").join(n), app, when: SystemTime::now() - Duration::from_secs(h * 3600) };
-    hub.recent = vec![file("Budget.hexagrid", 1, 2), file("Bracket.hexacad", APPS.iter().position(|a| a.0.name == "HexaCAD").unwrap(), 30), file("A very long name that does not fit into a small window at all, really not.hexanotes", 0, 900)];
+    hub.recent = vec![file("Budget.hexagrid", 2, 2), file("Bracket.hexacad", APPS.iter().position(|a| a.0.name == "HexaCAD").unwrap(), 30), file("A very long name that does not fit into a small window at all, really not.hexanotes", 1, 900)];
     h.run_steps(3);
     h
 }
