@@ -122,3 +122,54 @@ fn light_and_small() {
     shot(&mut h, "small-light");
     assert_eq!(Settings::default().dark, Some(true));
 }
+
+#[test]
+fn the_search_field_calculates() {
+    use hexahub::hub::result;
+    for (t, x) in [("12*3", "36"), ("0.1+0.2", "0.3"), ("200 + 10%", "220"), ("sqrt 16", "4"), ("1,5 * 2", "3"), ("2^100", "1.26765060023e30"), ("0*5", "0")] {
+        assert_eq!(result(t).as_deref(), Some(x), "{t}");
+    }
+    for t in ["", "12", "1.5", "hexa", "3D", "3D mod", "1/0", "report 2026", "2+"] {
+        assert_eq!(result(t), None, "{t}");
+    }
+    let mut h = start();
+    h.key_press_modifiers(Modifiers::COMMAND, Key::F);
+    h.run_steps(2);
+    h.event(eframe::egui::Event::Text("(4+5)*3".into()));
+    h.run_steps(3);
+    h.get_by_label("= 27");
+    shot(&mut h, "calc");
+    h.key_press(Key::Enter);
+    h.run_steps(3);
+    assert!(done(&mut h).is_empty() && h.state().toast.as_ref().unwrap().0 == "Copied 27");
+}
+
+#[test]
+fn hidden_apps_and_the_note() {
+    let mut h = start();
+    h.get_by_label("HexaCAD").click_secondary();
+    h.run_steps(3);
+    h.get_by_label("Hide").click();
+    h.run_steps(4);
+    assert!(h.query_by_label("HexaCAD").is_none());
+    h.state_mut().search = "cad".into();
+    h.run_steps(2);
+    h.get_by_label("HexaCAD");
+    h.state_mut().search.clear();
+    h.get_by_label("Menu").click();
+    h.run_steps(3);
+    h.get_by_label("Note").click();
+    h.run_steps(3);
+    // A tick closes the menu.
+    if h.query_by_label_contains("Hidden apps").is_none() {
+        h.get_by_label("Menu").click();
+        h.run_steps(3);
+    }
+    h.get_by_label_contains("Hidden apps").click();
+    h.run_steps(4);
+    shot(&mut h, "note");
+    h.get_by_label("Show HexaCAD").click();
+    h.run_steps(4);
+    assert!(h.state().settings.hidden.is_empty() && h.state().settings.notes);
+    h.get_by_label("Your note");
+}

@@ -21,10 +21,15 @@ pub struct Settings {
     pub recent: bool,
     /// Files that stay at the top of the list.
     pub pinned: Vec<PathBuf>,
+    /// Names of apps without a tile. Searching still finds them.
+    pub hidden: Vec<String>,
+    /// Whether the note is shown, and what is in it.
+    pub notes: bool,
+    pub note: String,
 }
 impl Default for Settings {
     fn default() -> Self {
-        Settings { dark: Some(true), motion: None, folder: None, recent: true, pinned: vec![] }
+        Settings { dark: Some(true), motion: None, folder: None, recent: true, pinned: vec![], hidden: vec![], notes: false, note: String::new() }
     }
 }
 
@@ -243,7 +248,9 @@ impl Hub {
         });
         egui::CentralPanel::default().frame(Frame::new().inner_margin(Margin::symmetric(20, 16)).fill(p.bg)).show(ui, |ui| {
             ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
+                self.answer(ui, &p);
                 self.tiles(ui, &p);
+                self.note(ui);
                 self.files(ui, &p);
             });
         });
@@ -264,14 +271,16 @@ impl Hub {
                 ui.menu_button("Menu", |ui| self.menu(ui));
                 let w = (ui.available_width() - 20.0).clamp(80.0, 260.0);
                 let find = Id::unique("search");
-                let r = ui.add(TextEdit::singleline(&mut self.search).id(find).hint_text("Search").desired_width(w));
+                let r = ui.add(TextEdit::singleline(&mut self.search).id(find).hint_text("Search or calculate").desired_width(w));
                 r.ctx.accesskit_node_builder(r.id, |n| n.set_label("Search"));
                 let ctx = ui.ctx().clone();
                 if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, Key::F)) {
                     r.request_focus();
                 }
                 if r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) && !self.search.trim().is_empty() {
-                    if let Some(app) = self.matching().first().copied() {
+                    if let Some(x) = result(&self.search) {
+                        self.copy_result(&ctx, x);
+                    } else if let Some(app) = self.matching().first().copied() {
                         self.launch(&ctx, app, None);
                     } else if let Some(f) = self.files_matching().first().cloned() {
                         self.launch(&ctx, f.app, Some(f.path));
@@ -307,6 +316,16 @@ impl Hub {
         if ui.checkbox(&mut self.settings.recent, "Recent files").changed() {
             self.look(ui.ctx());
         }
+        ui.checkbox(&mut self.settings.notes, "Note").on_hover_text("A place for short notes on this page");
+        if !self.settings.hidden.is_empty() {
+            ui.menu_button("Hidden apps", |ui| {
+                for name in self.settings.hidden.clone() {
+                    if ui.button(format!("Show {name}")).clicked() {
+                        self.settings.hidden.retain(|n| *n != name);
+                    }
+                }
+            });
+        }
         let mut on = self.animated();
         if ui.checkbox(&mut on, "Animations").changed() {
             self.settings.motion = Some(on);
@@ -322,7 +341,7 @@ impl Hub {
 
     fn matching(&self) -> Vec<usize> {
         let q = self.search.trim().to_lowercase();
-        (0..APPS.len()).filter(|&i| q.is_empty() || APPS[i].0.name.to_lowercase().contains(&q) || APPS[i].1.to_lowercase().contains(&q)).collect()
+        (0..APPS.len()).filter(|&i| q.is_empty() && !self.settings.hidden.iter().any(|n| n == APPS[i].0.name) || !q.is_empty() && (APPS[i].0.name.to_lowercase().contains(&q) || APPS[i].1.to_lowercase().contains(&q))).collect()
     }
     fn files_matching(&self) -> Vec<Recent> {
         let q = self.search.trim().to_lowercase();
@@ -334,10 +353,41 @@ impl Hub {
         pinned.chain(rest).filter(|r| r.path.file_name().is_some_and(|n| n.to_string_lossy().to_lowercase().contains(&q))).collect()
     }
 
+    /// What a calculation in the search field gives.
+    fn answer(&mut self, ui: &mut Ui, p: &Palette) {
+        let Some(x) = result(&self.search) else { return };
+        Frame::new().fill(p.panel).stroke(Stroke::new(1.0, p.line)).corner_radius(10).inner_margin(Margin::symmetric(16, 12)).show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    if ui.button("Copy").on_hover_text("Or press Enter").clicked() {
+                        self.copy_result(&ui.ctx().clone(), x.clone());
+                    }
+                    ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                        ui.add(egui::Label::new(RichText::new(format!("= {x}")).size(24.0)).truncate());
+                    });
+                });
+            });
+        });
+        ui.add_space(12.0);
+    }
+    fn copy_result(&mut self, ctx: &egui::Context, x: String) {
+        self.say(ctx, format!("Copied {x}"));
+        ctx.copy_text(x);
+    }
+    fn note(&mut self, ui: &mut Ui) {
+        if !self.settings.notes || !self.search.trim().is_empty() {
+            return;
+        }
+        ui.add_space(8.0);
+        ui.label(RichText::new("Note").font(FontId::new(15.0, FontFamily::Name(hexa_ui::BOLD.into()))));
+        let r = ui.add(TextEdit::multiline(&mut self.settings.note).hint_text("Write anything here. It is kept on this computer.").desired_rows(3).desired_width(f32::INFINITY).char_limit(20_000));
+        r.ctx.accesskit_node_builder(r.id, |n| n.set_label("Your note"));
+    }
+
     fn tiles(&mut self, ui: &mut Ui, p: &Palette) {
         let list = self.matching();
-        if list.is_empty() {
-            ui.label(RichText::new("No app with this name").weak());
+        if list.is_empty() && result(&self.search).is_none() {
+            ui.label(RichText::new(if self.search.trim().is_empty() { "All apps are hidden. The menu shows them again." } else { "No app with this name" }).weak());
         }
         let gap = 12.0;
         let columns = ((ui.available_width() + gap) / (140.0 + gap)).floor().clamp(1.0, 7.0);
@@ -409,6 +459,9 @@ impl Hub {
             && let Err(e) = start::open(&format!("https://hexapro521.github.io/{name}/"))
         {
             self.message = Some(e);
+        }
+        if ui.button("Hide").on_hover_text("The menu shows it again").clicked() {
+            self.settings.hidden.push(name.into());
         }
         if let Some((setup, v)) = &f.setup
             && ui.button(format!("{} {}…", if f.installed { "Update to" } else { "Install" }, find::show(*v))).clicked()
@@ -512,6 +565,17 @@ impl Hub {
             }
         }
     }
+}
+
+/// The result if this is a calculation, and not just a number or the name of an app.
+pub fn result(t: &str) -> Option<String> {
+    if !t.chars().any(|c| c.is_ascii_digit()) || t.trim().parse::<f64>().is_ok() || t.len() > 500 {
+        return None;
+    }
+    let x = crate::calc::run(t, true, 0.0, &[]).ok().filter(|x| x.is_finite())?;
+    // Twelve digits: what rounding spoils in the last ones is not shown.
+    let s = format!("{x:.11e}").parse::<f64>().ok()?;
+    Some(if s != 0.0 && !(1e-6..1e15).contains(&s.abs()) { format!("{s:e}") } else { format!("{s}") })
 }
 
 impl eframe::App for Hub {

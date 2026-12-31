@@ -1,3 +1,4 @@
+pub mod calc;
 pub mod find;
 pub mod gpu;
 pub mod hub;

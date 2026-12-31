@@ -3,6 +3,8 @@
 The start of all Hexa apps for Windows: one window with a tile for each app, HexaAI, and the files used last.
 
 - **Start:** click a tile. Type in the search field (Ctrl+F) and press Enter to start the first match.
+- **Calculate:** type `12*3` or `200 + 10%` in the search field. Enter copies the result.
+- **Note:** the menu shows a place for short notes. Right-click a tile to hide it.
 - **Files:** recent files of the apps from Documents, Desktop, Downloads, Pictures, Music and Videos. Click one to open it,
   right-click it to pin it to the top, or drop any file on the window. Files that belong to no app open in HexaView.
 - **Versions:** HexaHub uses the newest version it finds, installed or in the `Releases` folder. Right-click a tile to
