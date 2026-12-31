@@ -21,8 +21,8 @@ fn start() -> H {
     h.run_steps(3);
     let hub = h.state_mut();
     for (i, f) in hub.apps.iter_mut().enumerate() {
-        let program = Program { path: APPS[i].0.name.into(), folder: None, version: Some((0, i as u32, 0)), installed: i == 2 };
-        *f = Found { program: Some(program), setup: (i == 2).then(|| ("setup.exe".into(), (0, 9, 0))), installed: i == 2 };
+        let program = Program { path: APPS[i].0.name.into(), folder: None, version: Some((0, i as u32, 0)), installed: i == 3 };
+        *f = Found { program: Some(program), setup: (i == 3).then(|| ("setup.exe".into(), (0, 9, 0))), installed: i == 3 };
     }
     hub.apps[APPS.iter().position(|a| a.0.name == "HexaSlides").unwrap()] = Found::default();
     hub.ai_on = true;
