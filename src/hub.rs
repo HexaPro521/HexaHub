@@ -110,7 +110,7 @@ impl Hub {
             ctx.request_repaint();
             let _ = tx.send(News::Ai(start::ai_answers(at)));
             ctx.request_repaint();
-            let _ = tx.send(News::Recent(if files { find::recent(&find::places(), 12) } else { vec![] }));
+            let _ = tx.send(News::Recent(if files { find::recent(&find::places(), 90) } else { vec![] }));
             ctx.request_repaint();
         });
     }
@@ -389,6 +389,18 @@ impl Hub {
         if ui.add_enabled(f.program.is_some(), Button::new("Start")).clicked() {
             self.launch(&ctx, i, None);
         }
+        let last: Vec<PathBuf> = self.recent.iter().filter(|r| r.app == i).take(5).map(|r| r.path.clone()).collect();
+        if f.program.is_some() && !last.is_empty() {
+            ui.separator();
+            for path in last {
+                let name = path.file_name().unwrap_or_default().to_string_lossy().to_string();
+                let short = if name.chars().count() > 34 { format!("{}…", name.chars().take(33).collect::<String>()) } else { name };
+                if ui.button(short).on_hover_text(path.to_string_lossy()).clicked() {
+                    self.launch(&ctx, i, Some(path));
+                }
+            }
+            ui.separator();
+        }
         if i == AI {
             if self.ai.is_some() && ui.button("Stop").clicked() {
                 self.stop_ai();
@@ -415,7 +427,8 @@ impl Hub {
     }
 
     fn files(&mut self, ui: &mut Ui, p: &Palette) {
-        let list = self.files_matching();
+        let mut list = self.files_matching();
+        list.truncate(12.max(self.settings.pinned.len()));
         if list.is_empty() || !self.settings.recent {
             return;
         }

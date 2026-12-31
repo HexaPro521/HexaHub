@@ -6,7 +6,7 @@ The start of all Hexa apps for Windows: one window with a tile for each app, Hex
 - **Files:** recent files of the apps from Documents, Desktop, Downloads, Pictures, Music and Videos. Click one to open it,
   right-click it to pin it to the top, or drop any file on the window. Files that belong to no app open in HexaView.
 - **Versions:** HexaHub uses the newest version it finds, installed or in the `Releases` folder. Right-click a tile to
-  install or update it, open its website or show its folder.
+  open the files last used with that app, install or update it, open its website or show its folder.
 - **HexaAI** has no window of its own. HexaHub starts it in the background and opens it in the browser once it is ready.
   It stops when HexaHub closes, or with *Stop* in the menu of its tile.
 
